@@ -2,7 +2,9 @@
 node {
 
     stage("Setup Node") {
-        tool name: "node16", type: "jenkins.tools.NodeJSInstallation"
+        // Get NodeJS installation path
+        def nodeHome = tool name: 'node16', type: 'NodeJSInstallation'
+        env.PATH = "${nodeHome}/bin:${env.PATH}"
         env.PATH = "${env.PATH}:/opt/sonar-scanner/bin"
     }
 
@@ -22,6 +24,6 @@ node {
     }
 
     stage("Complete") {
-        echo " All analysis stages completed!"
+        echo "All analysis stages completed!"
     }
 }
