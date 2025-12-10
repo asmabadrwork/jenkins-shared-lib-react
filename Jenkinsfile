@@ -2,8 +2,10 @@
 node {
 
     stage("Setup Node") {
-        // Get NodeJS installation path
-        def nodeHome = tool name: 'node16', type: 'NodeJSInstallation'
+        // Load NodeJS tool configured in Jenkins
+        def nodeHome = tool name: 'node16', type: 'jenkins.plugins.nodejs.tools.NodeJSInstallation'
+        
+        // Add NodeJS + Sonar Scanner to PATH
         env.PATH = "${nodeHome}/bin:${env.PATH}"
         env.PATH = "${env.PATH}:/opt/sonar-scanner/bin"
     }
