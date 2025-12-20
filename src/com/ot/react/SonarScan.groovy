@@ -1,0 +1,27 @@
+package com.ot.react
+
+class SonarScan implements Serializable {
+
+    def steps
+
+    SonarScan(steps) {
+        this.steps = steps
+    }
+
+    void run(String projectKey, String projectName) {
+        steps.stage('SonarQube Scan') {
+            steps.withSonarQubeEnv('SonarQube') {
+                steps.sh """
+                  set -e
+                  "\${SCANNER_HOME}/bin/sonar-scanner" \
+                    -Dsonar.projectKey=${projectKey} \
+                    -Dsonar.projectName=${projectName} \
+                    -Dsonar.sources=. \
+                    -Dsonar.exclusions=node_modules/** \
+                    -Dsonar.host.url="\$SONAR_HOST_URL" \
+                    -Dsonar.login="\$SONAR_AUTH_TOKEN"
+                """
+            }
+        }
+    }
+}
