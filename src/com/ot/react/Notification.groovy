@@ -29,7 +29,6 @@ class Notification implements Serializable {
         def sonarSection = """
 SonarQube Report:
 • Project Key   : ${script.env.SONAR_PROJECT_KEY ?: 'N/A'}
-• Quality Gate  : ${script.env.SONAR_QG_STATUS ?: 'N/A'}
 • Dashboard URL :
 ${script.env.SONAR_DASHBOARD_URL ?: 'N/A'}
 """
