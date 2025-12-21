@@ -9,6 +9,7 @@ class SonarScan implements Serializable {
     }
 
     void run(String projectKey, String projectName) {
+
         steps.stage('SonarQube Scan') {
             steps.withSonarQubeEnv('SonarQube') {
                 steps.sh """
@@ -21,6 +22,16 @@ class SonarScan implements Serializable {
                     -Dsonar.host.url="\$SONAR_HOST_URL" \
                     -Dsonar.login="\$SONAR_AUTH_TOKEN"
                 """
+            }
+        }
+
+            steps.env.SONAR_PROJECT_KEY   = projectKey
+            steps.env.SONAR_QG_STATUS    = qg.status
+            steps.env.SONAR_DASHBOARD_URL =
+                    "${steps.env.SONAR_HOST_URL}/dashboard?id=${projectKey}"
+
+            if (qg.status != 'OK') {
+                steps.error "SonarQube Quality Gate failed: ${qg.status}"
             }
         }
     }
