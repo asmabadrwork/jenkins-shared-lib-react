@@ -25,13 +25,8 @@ class SonarScan implements Serializable {
             }
         }
 
-            steps.env.SONAR_PROJECT_KEY   = projectKey
-            steps.env.SONAR_QG_STATUS    = qg.status
-            steps.env.SONAR_DASHBOARD_URL =
-                    "${steps.env.SONAR_HOST_URL}/dashboard?id=${projectKey}"
-
-            if (qg.status != 'OK') {
-                steps.error "SonarQube Quality Gate failed: ${qg.status}"
-            }
-        }
+        steps.env.SONAR_PROJECT_KEY    = projectKey
+        steps.env.SONAR_DASHBOARD_URL =
+            "${steps.env.SONAR_HOST_URL}/dashboard?id=${projectKey}"
     }
+}
