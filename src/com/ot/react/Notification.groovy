@@ -1,6 +1,7 @@
 package com.ot.react
 
-class Notification {
+class Notification implements Serializable {
+
     def script
 
     Notification(script) {
@@ -10,7 +11,6 @@ class Notification {
     def success(Map config = [:]) {
         send(
             status : "SUCCESS",
-            emoji  : "✅",
             title  : config.title,
             reason : config.message
         )
@@ -19,20 +19,30 @@ class Notification {
     def failure(Map config = [:]) {
         send(
             status : "FAILED",
-            emoji  : "❌",
             title  : config.title,
             reason : config.message
         )
     }
 
     private void send(Map data) {
-        def msg = """${data.emoji} ${data.title} ${data.status}
+
+        def sonarSection = """
+SonarQube Report:
+• Project Key   : ${script.env.SONAR_PROJECT_KEY ?: 'N/A'}
+• Quality Gate  : ${script.env.SONAR_QG_STATUS ?: 'N/A'}
+• Dashboard URL :
+${script.env.SONAR_DASHBOARD_URL ?: 'N/A'}
+"""
+
+        def msg = """${data.emoji} ${data.title} — ${data.status}
 
 Job Name     : ${script.env.JOB_NAME}
 Build Number : ${script.env.BUILD_NUMBER}
 
 Reason:
 ${data.reason}
+
+${sonarSection}
 
 Build URL:
 ${script.env.BUILD_URL}
