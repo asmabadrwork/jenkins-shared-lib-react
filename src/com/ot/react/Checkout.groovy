@@ -2,15 +2,18 @@ package com.ot.react
 
 class Checkout implements Serializable {
 
-    def steps
+    def script
 
-    Checkout(steps) {
-        this.steps = steps
+    Checkout(script) {
+        this.script = script
     }
 
-    void run(String repoUrl, String branch) {
-        steps.stage('Checkout') {
-            steps.git branch: branch, url: repoUrl
+    def run(String repoUrl, String branch) {
+        script.stage('Checkout') {
+            script.git(
+                url: repoUrl,
+                branch: branch
+            )
         }
     }
 }
