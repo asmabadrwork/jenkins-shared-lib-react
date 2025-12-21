@@ -1,6 +1,4 @@
-package com.ot.react
-
-import groovy.json.JsonOutput
+package com.ot.common
 
 class Notification implements Serializable {
 
@@ -10,44 +8,53 @@ class Notification implements Serializable {
         this.steps = steps
     }
 
-    void success() {
-        send("SUCCESS")
+    // ---------- SUCCESS ----------
+    void success(Map config = [:]) {
+        send(
+            status : "SUCCESS",
+            emoji  : "✅",
+            title  : config.title ?: "Job Success",
+            reason : config.message ?: "Pipeline executed successfully"
+        )
     }
 
-    void failure() {
-        send("FAILURE")
+    // ---------- FAILURE ----------
+    void failure(Map config = [:]) {
+        send(
+            status : "FAILED",
+            emoji  : "❌",
+            title  : config.title ?: "Job Failed",
+            reason : config.message ?: "Pipeline execution failed"
+        )
     }
 
-    private void send(String status) {
+    // ---------- COMMON SENDER ----------
+    private void send(Map data) {
 
-        def time = steps.sh(
-            script: "TZ=Asia/Kolkata date +'%Y-%m-%d %H:%M:%S'",
-            returnStdout: true
-        ).trim()
+        def msg = """${data.emoji} ${data.title} ${data.status}
 
-        def message = """
-${status}: React Static Code Analysis
+Job Name     : ${steps.env.JOB_NAME}
+Build Number : ${steps.env.BUILD_NUMBER}
 
-Job      : ${steps.env.JOB_NAME}
-Build    : #${steps.env.BUILD_NUMBER}
-Time     : ${time}
-URL      : ${steps.env.BUILD_URL}
+Reason:
+${data.reason}
+
+Build URL:
+${steps.env.BUILD_URL}
 """
 
-        // Slack
-        steps.withCredentials([
-            steps.string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')
-        ]) {
-            def payload = JsonOutput.toJson([text: message])
-            steps.writeFile file: 'slack.json', text: payload
-            steps.sh 'curl -s -X POST -H "Content-Type: application/json" --data @slack.json "$SLACK_URL" || true'
-        }
+        // ---- Slack ----
+        steps.slackSend(
+            channel: '#jenkins-alerts',
+            tokenCredentialId: 'slack-token',
+            message: msg
+        )
 
-        // Email
+        // ---- Email ----
         steps.mail(
             to: 'downtimerakshak@gmail.com',
-            subject: "${status}: ${steps.env.JOB_NAME} #${steps.env.BUILD_NUMBER}",
-            body: message
+            subject: "${data.status}: ${data.title} | #${steps.env.BUILD_NUMBER}",
+            body: msg
         )
     }
 }
